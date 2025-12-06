@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="hfgsv.db.mapper.amg.AMGUserMapper">
+	<!-- 结果映射：若实体类字段与数据库字段驼峰对应（如fName ↔ f_name），可省略（开启驼峰转换时） -->
+	<resultMap id="AMGUserResultMap" type="hfgsv.db.entity.amg.AMGUser">
+		<id column="user_id" property="userId"/>
+		<result column="f_name" property="fName"/>
+		<result column="p_name" property="pName"/>
+		<result column="dep_id" property="depId"/>
+		<result column="ath_id" property="athId"/>
+		<result column="hfg_id" property="hfgId"/>
+		<result column="del_flg" property="delFlg"/>
+		<result column="crt_user_id" property="crtUserId"/>
+		<result column="crt_event_id" property="crtEventId"/>
+		<result column="crt_date" property="crtDate"/>
+		<result column="upd_user_id" property="updUserId"/>
+		<result column="upd_event_id" property="updEventId"/>
+		<result column="upd_date" property="updDate"/>
+	</resultMap>
+
+	<!-- 查询单个 -->
+	<select id="selectById" resultMap="AMGUserResultMap">
+		SELECT
+			user_id, 
+			f_name, 
+			p_name, 
+			dep_id, 
+			ath_id, 
+			hfg_id, 
+			del_flg, 
+			crt_user_id, 
+			crt_event_id, 
+			crt_date
+		FROM
+			amg_user
+		WHERE
+			user_id = #{userId}
+		AND
+			uesr_pwd = #{userPwd}
+		AND
+			del_flg = '0'
+	</select>
+
+	<!-- 查询所有 -->
+	<select id="selectAll" resultMap="AMGUserResultMap">
+		SELECT
+			user_id, 
+			f_name, 
+			p_name, 
+			dep_id, 
+			ath_id, 
+			hfg_id, 
+			del_flg, 
+			crt_user_id, 
+			crt_event_id, 
+			crt_date
+		FROM
+			amg_user
+		<where>
+			<if test="delFlg != null and delFlg != ''">
+				AND del_flg = #{delFlg}
+			</if>
+		</where>
+	</select>
+
+	<select id="selectByParams" resultMap="AMGUserResultMap" parameterType="hfgsv.db.entity.amg.AMGUser">
+		SELECT
+			user_id, 
+			f_name, 
+			p_name, 
+			dep_id, 
+			ath_id, 
+			hfg_id, 
+			del_flg, 
+			crt_user_id, 
+			crt_event_id, 
+			crt_date
+		FROM
+			amg_user
+		<where>
+		<if test="userId != null and userId != ''">
+			AND user_id = #{userId}
+		</if>
+		<if test="fName != null and fName != ''">
+			<bind name="fNameLike" value="'%' + fName + '%'"/>
+			AND f_name LIKE #{fNameLike}
+		</if>
+		<if test="pName != null and pName != ''">
+			<bind name="pNameLike" value="'%' + pName + '%'"/>
+			AND p_name LIKE #{pNameLike}
+		</if>
+		<if test="depId != null and depId != ''">
+			AND dep_id = #{depId}
+		</if>
+		<if test="athId != null and athId != ''">
+			AND ath_id = #{athId}
+		</if>
+		<if test="hfgId != null and hfgId != ''">
+			AND hfg_id = #{hfgId}
+		</if>
+		<if test="delFlg != null and delFlg != ''">
+			AND del_flg = #{delFlg}
+		</if>
+		<if test="crtUserId != null and crtUserId != ''">
+			AND crt_user_id = #{crtUserId}
+		</if>
+		<if test="crtEventId != null and crtEventId != ''">
+			AND crt_event_id = #{crtEventId}
+		</if>
+		<if test="crtDate != null and crtDate != ''">
+			AND crt_date = #{crtDate}
+		</if>
+		<if test="updUserId != null and updUserId != ''">
+			AND upd_user_id = #{updUserId}
+		</if>
+		<if test="updEventId != null and updEventId != ''">
+			AND upd_event_id = #{updEventId}
+		</if>
+		<if test="updDate != null and updDate != ''">
+			AND upd_date = #{updDate}
+		</if>
+		</where>
+	</select>
+
+
+	<!-- 新增 -->
+	<insert id="insert" parameterType="hfgsv.db.entity.amg.AMGUser">
+		INSERT INTO amg_user (
+			user_id,
+			user_pwd,
+			f_name, 
+			p_name, 
+			dep_id, 
+			ath_id, 
+			hfg_id, 
+			del_flg, 
+			crt_user_id, 
+			crt_event_id, 
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		) VALUES (
+			#{userId}, 
+			#{userPwd}, 
+			#{fName}, 
+			#{pName}, 
+			#{depId}, 
+			#{athId}, 
+			#{hfgId}, 
+			#{delFlg}, 
+			#{crtUserId}, 
+			#{crtEventId}, 
+			#{crtDate},
+			#{updUserId},
+			#{updEventId},
+			#{updDate}
+		)
+	</insert>
+
+	<!-- 更新 -->
+	<update id="updateById" parameterType="hfgsv.db.entity.amg.AMGUser">
+		UPDATE
+			amg_user 
+		SET
+			f_name = #{fName},
+			p_name = #{pName},
+			dep_id = #{depId},
+			upd_user_id = #{updUserId},
+			upd_event_id = #{updEventId},
+			upd_date = #{updDate}
+		WHERE
+			user_id = #{userId}
+	</update>
+
+	<!-- 删除（逻辑删除） -->
+	<update id="deleteById">
+		UPDATE 
+			amg_user 
+		SET 
+			del_flg = '1', 
+			upd_user_id = #{updUserId}, 
+			upd_event_id = #{updEventId},
+			upd_date = #{updDate}
+		WHERE
+			user_id = #{userId}
+	</update>
+</mapper>

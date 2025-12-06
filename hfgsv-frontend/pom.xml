@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>hfgsv</groupId>
+		<artifactId>hfgsv-parent</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../hfgsv-parent/pom.xml</relativePath>
+	</parent>
+
+	<artifactId>hfgsv-frontend</artifactId>
+	<packaging>pom</packaging>
+	<name>hfgsv-frontend</name>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>1.15.0</version>
+
+				<configuration>
+					<workingDirectory>${project.basedir}</workingDirectory>
+					<installNode>false</installNode> <!-- 关键：禁用自动下载Node，使用本地Node -->
+					<npmExecutable>npm.cmd</npmExecutable> <!-- Windows下指定npm.cmd -->
+				</configuration>
+
+				<executions>
+					<!-- 只保留执行npm install的步骤，删掉所有Node下载相关 -->
+					<execution>
+						<id>npm install</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<configuration>
+							<arguments>install</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

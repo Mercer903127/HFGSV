@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="hfgsv.db.mapper.amg.AMGDepartmentMapper">
+	<!-- 结果集映射：数据库下划线字段 → Java驼峰字段 -->
+	<resultMap id="AMGDepartmentResultMap" type="hfgsv.db.entity.amg.AMGDepartment">
+		<result column="dep_id" property="depId"/>
+		<result column="hq_branch_code" property="hqBranchCode"/>
+		<result column="dep_code" property="depCode"/>
+		<result column="sec_code" property="secCode"/>
+		<result column="grp_code" property="grpCode"/>
+		<result column="dep_name" property="depName"/>
+		<result column="charge_user_id" property="chargeUserId"/>
+		<result column="del_flg" property="delFlg"/>
+		<result column="crt_user_id" property="crtUserId"/>
+		<result column="crt_event_id" property="crtEventId"/>
+		<result column="crt_date" property="crtDate"/>
+		<result column="upd_user_id" property="updUserId"/>
+		<result column="upd_event_id" property="updEventId"/>
+		<result column="upd_date" property="updDate"/>
+	</resultMap>
+
+	<!-- 1. 全部检索（包含已删除数据） -->
+	<select id="selectAll" resultMap="AMGDepartmentResultMap">
+		SELECT
+			dep_id,
+			hq_branch_code,
+			dep_code,
+			sec_code,
+			grp_code,
+			dep_name,
+			charge_user_id,
+			del_flg,
+			crt_user_id,
+			crt_event_id,
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		FROM
+			amg_department
+	</select>
+
+	<!-- 2. 检索未删除的数据（del_flg = '0'） -->
+	<select id="selectAllValid" resultMap="AMGDepartmentResultMap">
+		SELECT
+			dep_id,
+			hq_branch_code,
+			dep_code,
+			sec_code,
+			grp_code,
+			dep_name,
+			charge_user_id,
+			del_flg,
+			crt_user_id,
+			crt_event_id,
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		FROM
+			amg_department
+		WHERE
+			del_flg = '0'
+	</select>
+
+	<!-- 3. 按全部字段为条件灵活检索（参考AMGUser模板，支持精准/模糊匹配） -->
+	<select id="selectByParams" resultMap="AMGDepartmentResultMap" parameterType="hfgsv.db.entity.amg.AMGDepartment">
+		SELECT
+			dep_id,
+			hq_branch_code,
+			dep_code,
+			sec_code,
+			grp_code,
+			dep_name,
+			charge_user_id,
+			del_flg,
+			crt_user_id,
+			crt_event_id,
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		FROM
+			amg_department
+		<where>
+			<!-- 部门ID（精准匹配） -->
+			<if test="depId != null and depId != ''">
+				AND dep_id = #{depId}
+			</if>
+			<!-- 总部分支代码（精准匹配） -->
+			<if test="hqBranchCode != null and hqBranchCode != ''">
+				AND hq_branch_code = #{hqBranchCode}
+			</if>
+			<!-- 部门层级代码（精准匹配） -->
+			<if test="depCode != null and depCode != ''">
+				AND dep_code = #{depCode}
+			</if>
+			<!-- 科室代码（精准匹配） -->
+			<if test="secCode != null and secCode != ''">
+				AND sec_code = #{secCode}
+			</if>
+			<!-- 小组代码（精准匹配） -->
+			<if test="grpCode != null and grpCode != ''">
+				AND grp_code = #{grpCode}
+			</if>
+			<!-- 部门名称（模糊匹配） -->
+			<if test="depName != null and depName != ''">
+				<bind name="depNameLike" value="'%' + depName + '%'"/>
+				AND dep_name LIKE #{depNameLike}
+			</if>
+			<!-- 责任者ID（精准匹配） -->
+			<if test="chargeUserId != null and chargeUserId != ''">
+				AND charge_user_id = #{chargeUserId}
+			</if>
+			<!-- 删除标志（精准匹配） -->
+			<if test="delFlg != null and delFlg != ''">
+				AND del_flg = #{delFlg}
+			</if>
+			<!-- 创建用户ID（精准匹配） -->
+			<if test="crtUserId != null and crtUserId != ''">
+				AND crt_user_id = #{crtUserId}
+			</if>
+			<!-- 创建事件ID（精准匹配） -->
+			<if test="crtEventId != null and crtEventId != ''">
+				AND crt_event_id = #{crtEventId}
+			</if>
+			<!-- 创建时间（精准匹配，若需范围匹配可自行扩展） -->
+			<if test="crtDate != null">
+				AND crt_date = #{crtDate}
+			</if>
+			<!-- 更新用户ID（精准匹配） -->
+			<if test="updUserId != null and updUserId != ''">
+				AND upd_user_id = #{updUserId}
+			</if>
+			<!-- 更新事件ID（精准匹配） -->
+			<if test="updEventId != null and updEventId != ''">
+				AND upd_event_id = #{updEventId}
+			</if>
+			<!-- 更新时间（精准匹配，若需范围匹配可自行扩展） -->
+			<if test="updDate != null">
+				AND upd_date = #{updDate}
+			</if>
+		</where>
+	</select>
+
+	<!-- 4. 新增部门数据（全字段插入） -->
+	<insert id="insert" parameterType="hfgsv.db.entity.amg.AMGDepartment">
+		INSERT INTO amg_department (
+			dep_id,
+			hq_branch_code,
+			dep_code,
+			sec_code,
+			grp_code,
+			dep_name,
+			charge_user_id,
+			del_flg,
+			crt_user_id,
+			crt_event_id,
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		) VALUES (
+			#{depId},
+			#{hqBranchCode},
+			#{depCode},
+			#{secCode},
+			#{grpCode},
+			#{depName},
+			#{chargeUserId},
+			#{delFlg},
+			#{crtUserId},
+			#{crtEventId},
+			#{crtDate},
+			#{updUserId},
+			#{updEventId},
+			#{updDate}
+		)
+	</insert>
+
+	<!-- 5. 更新部门数据（按dep_id主键更新，动态字段赋值） -->
+	<update id="update" parameterType="hfgsv.db.entity.amg.AMGDepartment">
+		UPDATE amg_department
+		<set>
+			<if test="hqBranchCode != null and hqBranchCode != ''">
+				hq_branch_code = #{hqBranchCode},
+			</if>
+			<if test="depCode != null and depCode != ''">
+				dep_code = #{depCode},
+			</if>
+			<if test="secCode != null and secCode != ''">
+				sec_code = #{secCode},
+			</if>
+			<if test="grpCode != null and grpCode != ''">
+				grp_code = #{grpCode},
+			</if>
+			<if test="depName != null and depName != ''">
+				dep_name = #{depName},
+			</if>
+			<if test="chargeUserId != null and chargeUserId != ''">
+				charge_user_id = #{chargeUserId},
+			</if>
+			<if test="delFlg != null and delFlg != ''">
+				del_flg = #{delFlg},
+			</if>
+			<if test="updUserId != null and updUserId != ''">
+				upd_user_id = #{updUserId},
+			</if>
+			<if test="updEventId != null and updEventId != ''">
+				upd_event_id = #{updEventId},
+			</if>
+			<if test="updDate != null">
+				upd_date = #{updDate},
+			</if>
+			<!-- 若需更新创建相关字段，可按需添加（通常创建字段不允许更新） -->
+		</set>
+		WHERE
+			dep_id = #{depId}
+	</update>
+</mapper>

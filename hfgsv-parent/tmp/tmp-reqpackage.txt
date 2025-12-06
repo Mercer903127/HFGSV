@@ -1,0 +1,220 @@
+// FormBase基类
+package hfgsv.framework.form;
+
+import lombok.Data;
+
+/**
+ * 所有表单类的基类
+ */
+@Data
+public class FormBase {
+    // 可定义表单通用字段（如eventId、timestamp等）
+    private String eventId;
+}
+
+// ReqPackage泛型类
+package hfgsv.framework.packagee;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import hfgsv.framework.form.FormBase;
+import lombok.Data;
+
+/**
+ * 请求包：封装请求上下文和表单数据
+ */
+@Data
+public class ReqPackage<T extends FormBase> {
+    private HttpServletRequest request;
+    private HttpServletResponse response;
+    private HttpSession session;
+    private T form; // 泛型表单（RequestBody）
+}
+
+// 自定义参数解析器
+package hfgsv.framework.resolver;
+
+import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpInputMessage;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.server.ServletServerHttpRequest;
+import org.springframework.web.bind.support.WebDataBinderFactory;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
+import org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import java.util.List;
+import hfgsv.framework.form.FormBase;
+import hfgsv.framework.packagee.ReqPackage;
+
+/**
+ * ReqPackage的自定义参数解析器
+ */
+public class ReqPackageArgumentResolver implements HandlerMethodArgumentResolver {
+
+    // 复用Spring自带的RequestBody解析器（处理泛型T的JSON转换）
+    private final RequestResponseBodyMethodProcessor requestResponseBodyProcessor;
+
+    public ReqPackageArgumentResolver(List<HttpMessageConverter<?>> converters) {
+        this.requestResponseBodyProcessor = new RequestResponseBodyMethodProcessor(converters);
+    }
+
+    /**
+     * 判断是否支持解析当前参数类型（只解析ReqPackage）
+     */
+    @Override
+    public boolean supportsParameter(MethodParameter parameter) {
+        return ReqPackage.class.isAssignableFrom(parameter.getParameterType());
+    }
+
+    /**
+     * 解析参数：封装ReqPackage对象
+     */
+    @Override
+    public Object resolveArgument(MethodParameter parameter,
+                                  ModelAndViewContainer mavContainer,
+                                  NativeWebRequest webRequest,
+                                  WebDataBinderFactory binderFactory) throws Exception {
+
+        // 1. 获取Servlet原生对象
+        HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
+        HttpServletResponse response = webRequest.getNativeResponse(HttpServletResponse.class);
+        HttpSession session = request.getSession();
+
+        // 2. 获取泛型T的类型（ReqPackage<T>中的T）
+        Class<?> formClass = (Class<?>) ((java.lang.reflect.ParameterizedType) parameter.getGenericParameterType()).getActualTypeArguments()[0];
+
+        // 3. 解析RequestBody为泛型T（FormBase子类）
+        FormBase form = null;
+        if (formClass != null && FormBase.class.isAssignableFrom(formClass)) {
+            HttpInputMessage inputMessage = new ServletServerHttpRequest(request);
+            // 用Spring自带的处理器解析JSON为T对象
+            form = (FormBase) requestResponseBodyProcessor.readWithMessageConverters(inputMessage, parameter, formClass);
+        }
+
+        // 4. 封装ReqPackage并返回
+        ReqPackage<FormBase> reqPackage = new ReqPackage<>();
+        reqPackage.setRequest(request);
+        reqPackage.setResponse(response);
+        reqPackage.setSession(session);
+        reqPackage.setForm(form);
+
+        return reqPackage;
+    }
+}
+
+// Web MVC配置类
+package hfgsv.framework.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import java.util.List;
+import hfgsv.framework.resolver.ReqPackageArgumentResolver;
+
+/**
+ * Web MVC配置：注册自定义参数解析器
+ */
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+    /**
+     * 添加自定义参数解析器
+     */
+    @Override
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+        // 传入Jackson转换器（用于解析RequestBody为JSON）
+        List<HttpMessageConverter<?>> converters = List.of(new MappingJackson2HttpMessageConverter());
+        resolvers.add(new ReqPackageArgumentResolver(converters));
+    }
+}
+
+// 测试表单类
+package hfgsv.web.form;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import hfgsv.framework.form.FormBase;
+
+/**
+ * 测试表单：继承FormBase
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class TestForm extends FormBase {
+    private String name;
+    private Integer age;
+}
+
+// 测试Controller
+package hfgsv.web.controller;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import hfgsv.common.core.domain.Result;
+import hfgsv.framework.packagee.ReqPackage;
+import hfgsv.web.form.TestForm;
+
+/**
+ * 测试Controller：接收ReqPackage
+ */
+@RestController
+@RequestMapping("/api")
+public class TestController {
+
+    /**
+     * doAction方法接收封装后的ReqPackage
+     */
+    @PostMapping("/doAction")
+    public Result<?> doAction(ReqPackage<TestForm> reqPackage) {
+        // 1. 获取原生对象
+        String eventId = reqPackage.getForm().getEventId(); // 从FormBase获取eventId
+        String name = reqPackage.getForm().getName();      // 从TestForm获取自定义字段
+        String sessionId = reqPackage.getSession().getId();
+
+        // 2. 业务逻辑（根据eventId分发）
+        String msg = String.format("eventId=%s, name=%s, sessionId=%s", eventId, name, sessionId);
+
+        return Result.success(msg);
+    }
+}
+
+// 通用Result返回类（补充）
+package hfgsv.common.core.domain;
+
+import lombok.Data;
+
+/**
+ * 通用返回结果
+ */
+@Data
+public class Result<T> {
+    private Integer code; // 状态码（200成功，500失败）
+    private String msg;   // 提示信息
+    private T data;       // 数据
+
+    // 成功响应
+    public static <T> Result<T> success(T data) {
+        Result<T> result = new Result<>();
+        result.setCode(200);
+        result.setMsg("success");
+        result.setData(data);
+        return result;
+    }
+
+    // 失败响应
+    public static <T> Result<T> error(String msg) {
+        Result<T> result = new Result<>();
+        result.setCode(500);
+        result.setMsg(msg);
+        result.setData(null);
+        return result;
+    }
+}

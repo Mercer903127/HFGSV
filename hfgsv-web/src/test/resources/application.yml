@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/db_hfg?useSSL=false&currentSchema=public&connectTimeout=30000&socketTimeout=60000
+    username: postgres
+    password: 123
+  mybatis:
+    mapper-locations: classpath:mapper/**/*.xml
+    configuration:
+      map-underscore-to-camel-case: true

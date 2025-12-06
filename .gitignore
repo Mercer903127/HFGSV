@@ -1,0 +1,22 @@
+# Java项目忽略（覆盖hfgsv-framework、hfgsv-web）
+**/target/
+**/.classpath
+**/.project
+**/.settings/
+
+# 前端项目忽略（覆盖hfgsv-frontend）
+**/node_modules/
+**/.svelte-kit/
+**/dist/
+**/.env*
+
+# Maven相关
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+
+# IDE通用忽略
+**/.idea/
+**/*.iml
+**/.vscode/
+**/*.log

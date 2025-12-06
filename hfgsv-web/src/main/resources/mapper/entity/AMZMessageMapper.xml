@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="hfgsv.db.mapper.amz.AMZMessageMapper">
+    <!-- 结果集映射 -->
+    <resultMap id="AMZMessageResultMap" type="hfgsv.db.entity.amz.AMZMessage">
+        <result column="message_id" property="messageId"/>
+        <result column="type" property="type"/>
+        <result column="message" property="message"/>
+        <result column="crt_user_id" property="crtUserId"/>
+        <result column="crt_event_id" property="crtEventId"/>
+        <result column="crt_date" property="crtDate"/>
+        <result column="upd_user_id" property="updUserId"/>
+        <result column="upd_event_id" property="updEventId"/>
+        <result column="upd_date" property="updDate"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="AMZMessageResultMap" parameterType="hfgsv.db.entity.amz.AMZMessage">
+        SELECT
+            message_id,
+            type,
+            message,
+            crt_user_id,
+            crt_event_id,
+            crt_date,
+            upd_user_id,
+            upd_event_id,
+            upd_date
+        FROM
+            amz_message
+    </select>
+</mapper>

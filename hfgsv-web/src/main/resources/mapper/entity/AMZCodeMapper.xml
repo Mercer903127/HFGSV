@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间：匹配AMZCodeMapper的全类名（注意是amz包，非amg） -->
+<mapper namespace="hfgsv.db.mapper.amz.AMZCodeMapper">
+	<!-- 结果映射：匹配AMZCode实体字段与数据库字段（继承EntityBase的字段也需映射） -->
+	<resultMap id="AMZCodeResultMap" type="hfgsv.db.entity.amz.AMZCode">
+		<!-- 基础主键/核心字段 -->
+		<id column="code_id" property="codeId"/>
+		<result column="code_name" property="codeName"/>
+		<result column="value_id" property="valueId"/>
+		<result column="value_label" property="valueLabel"/>
+		<result column="value_seq" property="valueSeq"/>
+		<result column="del_flg" property="delFlg"/>
+		
+		<!-- EntityBase继承的公共字段（参考AMGUser的映射风格补充） -->
+		<result column="crt_user_id" property="crtUserId"/>
+		<result column="crt_event_id" property="crtEventId"/>
+		<result column="crt_date" property="crtDate"/>
+		<result column="upd_user_id" property="updUserId"/>
+		<result column="upd_event_id" property="updEventId"/>
+		<result column="upd_date" property="updDate"/>
+	</resultMap>
+
+	<!-- 核心查询：过滤delFlg=0 + 按codeId升序、valueSeq升序排序 -->
+	<select id="selectValidCodeList" resultMap="AMZCodeResultMap">
+		SELECT
+			code_id, 
+			code_name, 
+			value_id, 
+			value_label, 
+			value_seq, 
+			del_flg, 
+			crt_user_id, 
+			crt_event_id, 
+			crt_date,
+			upd_user_id,
+			upd_event_id,
+			upd_date
+		FROM
+			amz_code  <!-- 数据库表名：对应AMZCode实体，需与实际库表名一致 -->
+		WHERE
+			del_flg = '0'  <!-- 过滤未删除数据 -->
+		ORDER BY
+			code_id ASC,  <!-- 先按编码类型ID排序 -->
+			value_seq ASC  <!-- 再按编码值排序号排序 -->
+	</select>
+</mapper>
